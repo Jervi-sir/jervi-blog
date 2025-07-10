@@ -1,18 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
+import { BlockNoteEditor } from '@blocknote/core';
+import { marked } from 'marked';
 // import { auth } from '../../auth/[...nextauth]/route';
 
 const prisma = new PrismaClient();
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(request: NextRequest, { params }: { params: { id: number } }) {
   try {
     // Authenticate user
     // const session = await auth();
     // if (!session || session.user.role !== 'admin') {
     //   return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     // }
+    
+    const { id } = await params;
+    const articleId = Number(id);
 
-    const articleId = params.id;
     if (!articleId) {
       return NextResponse.json({ error: 'Article ID is required' }, { status: 400 });
     }
@@ -66,22 +70,21 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+
+export async function GET(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
   try {
-    const article = await prisma.article.findUnique({ where: { id: params.id } });
+    const { id } = await params;
+    const articleId = Number(id);
+
+    const article = await prisma.article.findUnique({ where: { id: articleId } });
     if (!article) {
       return NextResponse.json({ error: 'Article not found' }, { status: 404 });
     }
 
-    // Extract recap from content (assuming recap is the first paragraph)
-    const [recap, ...restContent] = article.content.split('\n\n');
-    const articleResponse = {
-      ...article,
-      recap: recap || '',
-      content: restContent.join('\n\n') || article.content,
-    };
-
-    return NextResponse.json({ article: articleResponse }, { status: 200 });
+    return NextResponse.json({ article: article }, { status: 200 });
   } catch (error) {
     console.error('Error fetching article:', error);
     return NextResponse.json({ error: 'Failed to fetch article' }, { status: 500 });

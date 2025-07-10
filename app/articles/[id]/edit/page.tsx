@@ -7,9 +7,9 @@ import { useEffect, useState } from 'react';
 
 const EditArticlePage = () => {
   const params = useParams();
-  const id = params.id as string;
+  const id = params.id as any;
   // const { data: session, status } = useSession();
-  const [articleId, setArticleId] = useState<string | null>(null);
+  const [articleId, setArticleId] = useState<number | null>(null);
 
   useEffect(() => {
     if (id) {

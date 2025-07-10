@@ -8,37 +8,41 @@ datasource db {
 }
 
 model User {
-  id           String @id @default(uuid())
-  email        String @unique
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
   passwordHash String
-  role         String
+  role         String   // 'admin', 'editor', etc.
+  createdAt    DateTime @default(now())
 }
 
+
 model Article {
-  id        String   @id @default(uuid())
-  title     String
-  slug      String   @unique
-  content   String
+  id         Int        @id @default(autoincrement())
+  title      String
+  slug       String     @unique
+  recap      String
+  content    String
   coverImage String?
-  tags      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  views     Int      @default(0)
-  likes     Int      @default(0)
-  comments  Comment[]
+  tags       String?    // JSON stringified array
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  views      Int        @default(0)
+  likes      Int        @default(0)
+  saves      Int        @default(0)
+  comments   Comment[]
 }
 
 model Comment {
-  id        String   @id @default(uuid())
-  article   Article  @relation(fields: [articleId], references: [id])
-  articleId String
-  parent    Comment? @relation("CommentReplies", fields: [parentId], references: [id])
-  parentId  String?
-  replies   Comment[] @relation("CommentReplies")
-  userName  String?
-  userEmail String?
-  content   String
-  createdAt DateTime @default(now())
-  likes     Int      @default(0)
+  id         Int        @id @default(autoincrement())
+  article    Article    @relation(fields: [articleId], references: [id])
+  articleId  Int
+  parent     Comment?   @relation("CommentReplies", fields: [parentId], references: [id])
+  parentId   Int?
+  replies    Comment[]  @relation("CommentReplies")
+  userName   String?
+  userEmail  String?
+  content    String
+  createdAt  DateTime   @default(now())
+  likes      Int        @default(0)
 }
 

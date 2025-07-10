@@ -1,67 +1,71 @@
 'use client';
 
-import "@blocknote/core/fonts/inter.css";
-import { BlockNoteView } from "@blocknote/mantine";
-import "@blocknote/mantine/style.css";
+import { Block, PartialBlock } from "@blocknote/core";
 import { useCreateBlockNote } from "@blocknote/react";
-import { BlockNoteEditor, PartialBlock } from "@blocknote/core";
+import "@blocknote/core/fonts/inter.css";
+import "@blocknote/mantine/style.css";
 import { useEffect, useRef } from "react";
+import { BlockNoteView } from "@blocknote/mantine";
 
-interface WYSIWYGEditorProps {
-  content: string;
-  setContent: (content: string) => void;
-}
+type Props = {
+  content: string; // stringified JSON
+  setContent: (val: string) => void;
+  editable?: boolean;
+};
 
-export default function WYSIWYGEditor({ content, setContent }: WYSIWYGEditorProps) {
-  const editor: BlockNoteEditor = useCreateBlockNote({
-    uploadFile: async (file: File) => {
-      const body = new FormData();
-      body.append("file", file);
-      const response = await fetch("/api/upload", { method: "POST", body });
-      if (!response.ok) throw new Error("Failed to upload file.");
-      const json = await response.json();
-      return json.url;
-    },
+export default function WYSIWYGEditor({
+  content,
+  setContent,
+  editable = true,
+}: Props) {
+  // Parse initial content for BlockNote (must be array of Block or PartialBlock)
+  let initialContent: PartialBlock[] = [
+    { type: "paragraph", content: "Write your article here..." },
+  ];
+  try {
+    if (content && content !== "" && content !== "null") {
+      // Accept both stringified JSON or plain text fallback
+      const parsed = JSON.parse(content);
+      if (Array.isArray(parsed)) {
+        initialContent = parsed;
+      }
+    }
+  } catch {
+    // fallback: treat as plain text paragraph
+    initialContent = [{ type: "paragraph", content }];
+  }
+
+  const editor = useCreateBlockNote({
+    initialContent,
   });
 
-  // Store the last content to avoid unnecessary updates
-  const lastContentRef = useRef<string>(content);
+  const hasSetFetchedContent = useRef(false);
 
-  const onEditorContentChange = async () => {
-    try {
-      // @ts-ignore - Replace with proper typing if possible
-      const markdown: string = await editor.blocksToMarkdownLossy(editor.topLevelBlocks);
-      console.log('1232: ', markdown)
-      if (markdown !== lastContentRef.current) {
-        lastContentRef.current = markdown;
-        setContent(markdown);
-      }
-    } catch (error) {
-      console.error("Error converting blocks to Markdown:", error);
-    }
-  };
-
+  // Save JSON on every change
   useEffect(() => {
-    const loadInitialContent = async () => {
-      if (content && editor && content !== lastContentRef.current) {
-        try {
-          // @ts-ignore - Replace with proper typing if possible
-          const blocks: PartialBlock[] = await editor.markdownToBlocks(content);
-          editor.replaceBlocks(editor.topLevelBlocks, blocks);
-          lastContentRef.current = content;
-        } catch (error) {
-          console.error("Error loading initial content:", error);
+    // Only set fetched content ONCE, when content is loaded from API
+    if (content && !hasSetFetchedContent.current) {
+      try {
+        const parsed = JSON.parse(content);
+        if (Array.isArray(parsed)) {
+          editor.replaceBlocks(editor.document, parsed);
+          hasSetFetchedContent.current = true;
         }
-      }
-    };
-    loadInitialContent();
+      } catch {}
+    }
+    // eslint-disable-next-line
   }, [content, editor]);
 
   return (
-    <BlockNoteView
-      editor={editor}
-      theme="light"
-      onChange={onEditorContentChange}
-    />
+    <div className="blocknote-wysiwyg">
+      <BlockNoteView
+        editor={editor}
+        editable={editable}
+        onChange={() => {
+          // Always update as stringified JSON array
+          setContent(JSON.stringify(editor.document));
+        }}
+      />
+    </div>
   );
 }

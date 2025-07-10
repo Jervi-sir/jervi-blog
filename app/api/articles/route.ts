@@ -1,23 +1,14 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
-// import { auth } from '../auth/[...nextauth]/route';
-import { v4 as uuidv4 } from 'uuid';
+import { NextRequest, NextResponse } from 'next/server'
+import { PrismaClient } from '@prisma/client'
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient()
 
+// POST: Create new article
 export async function POST(request: NextRequest) {
   try {
-    // Authenticate user
-    // const session = await auth();
-    // if (!session || session.user.role !== 'admin') {
-      // return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    // }
-
-    // Parse and validate request body
-    const { imageUrl, title, tags, recap, content } = await request.json();
-    console.log('title: ', title)
+    const { imageUrl, title, tags, recap, content } = await request.json()
     if (!title?.trim() || !content?.trim() || !recap?.trim()) {
-      return NextResponse.json({ error: 'Title, content, and recap are required' }, { status: 400 });
+      return NextResponse.json({ error: 'Title, content, and recap are required' }, { status: 400 })
     }
 
     // Generate slug from title
@@ -25,38 +16,32 @@ export async function POST(request: NextRequest) {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '')
-      .substring(0, 100); // Limit slug length
+      .substring(0, 100)
 
-    // Check for unique slug
-    const existingArticle = await prisma.article.findUnique({ where: { slug } });
-    if (existingArticle) {
-      return NextResponse.json({ error: 'Article with this title already exists' }, { status: 409 });
+    // Check if slug exists
+    const existing = await prisma.article.findUnique({ where: { slug } })
+    if (existing) {
+      return NextResponse.json({ error: 'Article with this title already exists' }, { status: 409 })
     }
 
-    // Create article
+    // Insert: Save recap and content as a single string (recap \n\n content)
     const article = await prisma.article.create({
       data: {
-        id: uuidv4(),
         title,
         slug,
-        content: `${recap}\n\n${content}`, // Combine recap and content
+        recap,
+        content: `${content}`,
         coverImage: imageUrl || null,
-        tags: tags?.length ? JSON.stringify(tags) : null, // Store tags as JSON string
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        views: 0,
-        likes: 0,
-        // userId: session.user.id,
+        tags: tags?.length ? JSON.stringify(tags) : null,
       },
-    });
+    })
 
-    return NextResponse.json({ article }, { status: 201 });
+    return NextResponse.json({ article }, { status: 201 })
   } catch (error) {
-    console.error('Error creating article:', error);
-    return NextResponse.json({ error: 'Failed to create article' }, { status: 500 });
+    console.error('Error creating article:', error)
+    return NextResponse.json({ error: 'Failed to create article' }, { status: 500 })
   } finally {
-    await prisma.$disconnect();
+    await prisma.$disconnect()
   }
 }
-
 

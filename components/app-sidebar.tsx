@@ -30,7 +30,7 @@ const data = {
   navMain: [
     {
       title: "Home",
-      url: "home",
+      url: "/home",
       icon: SquareTerminal,
       isActive: true
     },
@@ -41,7 +41,7 @@ const data = {
     },
     {
       title: "Articles",
-      url: "article",
+      url: "/articles",
       icon: BookOpen
     },
     {

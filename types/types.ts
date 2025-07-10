@@ -1,30 +1,27 @@
-export interface Article {
-  id: string; // UUID or auto-increment
-  title: string;
-  slug: string;
-  content: string;
-  coverImage?: string;
-  tags?: string[];
-  createdAt: Date;
-  updatedAt: Date;
-  views: number;
-  likes: number;
+export type Article = {
+  id: number
+  title: string
+  slug: string
+  recap: string
+  content: string
+  coverImage?: string | null
+  tags?: string | null
+  createdAt: string
+  updatedAt: string
+  views: number
+  likes: number
+  saves: number
+  comments?: Comment[]
 }
 
-export interface Comment {
-  id: string;
-  articleId: string;
-  parentId?: string; // for nested replies
-  userName?: string; // anonymous if not logged in
-  userEmail?: string; // optional, for gravatar, not shown
-  content: string;
-  createdAt: Date;
-  likes: number;
-}
-
-export interface User {
-  id: string;
-  email: string;
-  passwordHash: string;
-  role: 'admin'; // you only
+export type Comment = {
+  id: number
+  articleId: number
+  parentId?: number | null
+  userName?: string | null
+  userEmail?: string | null
+  content: string
+  createdAt: string
+  likes: number
+  replies?: Comment[]
 }

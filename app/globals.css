@@ -154,17 +154,24 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
-  
+
   .bn-block-content[data-type="heading"][data-level="1"] {
     @apply text-3xl font-bold mb-4;
   }
+
   .bn-block-content[data-type="bulletListItem"] {
     @apply list-disc pl-6 mb-2;
   }
 
+  .blocknote-wysiwyg {
+    min-height: 200px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.014);
+    padding: 8px;
+  }
 }
-
-

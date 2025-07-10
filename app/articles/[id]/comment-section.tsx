@@ -5,11 +5,20 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 
-interface CommentProps {
-  articleId: string;
+interface Comment {
+  id: string;
+  userName: string;
+  userEmail: string;
+  content: string;
+  createdAt: string;
 }
 
-const CommentSection: React.FC<CommentProps> = ({ articleId }) => {
+interface CommentProps {
+  articleId: number;
+  updateCommentCount: (count: number) => void; // Add prop for updating comment count
+}
+
+const CommentSection: React.FC<CommentProps> = ({ articleId, updateCommentCount }) => {
   const [comments, setComments] = useState<Comment[]>([]);
   const [userName, setUserName] = useState('');
   const [userEmail, setUserEmail] = useState('');
@@ -17,12 +26,18 @@ const CommentSection: React.FC<CommentProps> = ({ articleId }) => {
 
   useEffect(() => {
     const fetchComments = async () => {
-      const response = await fetch(`/api/comments?articleId=${articleId}`);
-      const data = await response.json();
-      setComments(data.comments);
+      try {
+        const response = await fetch(`/api/comments?articleId=${articleId}`);
+        if (!response.ok) throw new Error('Failed to fetch comments');
+        const data = await response.json();
+        setComments(data.comments);
+        updateCommentCount(data.comments.length); // Update comment count in parent
+      } catch (error) {
+        console.error('Error fetching comments:', error);
+      }
     };
     fetchComments();
-  }, [articleId]);
+  }, [articleId, updateCommentCount]);
 
   const handleSubmit = async () => {
     try {
@@ -34,6 +49,7 @@ const CommentSection: React.FC<CommentProps> = ({ articleId }) => {
       if (!response.ok) throw new Error('Failed to post comment');
       const data = await response.json();
       setComments([data.comment, ...comments]);
+      updateCommentCount(comments.length + 1); // Update comment count after adding new comment
       setUserName('');
       setUserEmail('');
       setContent('');
@@ -68,14 +84,10 @@ const CommentSection: React.FC<CommentProps> = ({ articleId }) => {
       </div>
       <div className="mt-4">
         {comments.map((comment) => (
-          // @ts-ignore 
           <div key={comment.id} className="border-b py-2">
-            {/* @ts-ignore */}
-            <p className="font-semibold">{comment.userName}</p>
-            {/* @ts-ignore */}
+            <p className="font-semibold">{comment.userName || 'Anonymous'}</p>
             <p>{comment.content}</p>
             <p className="text-sm text-gray-500">
-              {/* @ts-ignore */}
               {new Date(comment.createdAt).toLocaleString()}
             </p>
           </div>

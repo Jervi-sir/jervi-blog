@@ -4,25 +4,15 @@ import { Badge } from '@/components/ui/badge';
 import { EyeIcon, MessageSquareText, SaveIcon, ThumbsUp } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-// import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import { marked } from 'marked';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import CommentSection from './comment-section';
-
-interface Article {
-  id: string;
-  title: string;
-  slug: string;
-  content: string;
-  recap: string;
-  coverImage: string | null;
-  tags: string | null;
-  createdAt: string;
-  views: number;
-  likes: number;
-}
+import { BlockNoteEditor } from '@blocknote/core'; // Import BlockNote types
+import { useCreateBlockNote } from '@blocknote/react'; // Import BlockNote hook
+import '@blocknote/core/fonts/inter.css'; // BlockNote styles
+import '@blocknote/mantine/style.css';
+import { Article } from '@/types/types';
 
 const ArticleScreen = () => {
   const params = useParams();
@@ -31,6 +21,10 @@ const ArticleScreen = () => {
   const [article, setArticle] = useState<Article | null>(null);
   const [loading, setLoading] = useState(true);
   const [commentCount, setCommentCount] = useState(0);
+  const [htmlContent, setHtmlContent] = useState<string>(''); // Store HTML content
+
+  // Initialize BlockNote editor (headless, for conversion only)
+  const editor = useCreateBlockNote();
 
   useEffect(() => {
     if (id) {
@@ -40,6 +34,18 @@ const ArticleScreen = () => {
           if (!response.ok) throw new Error('Failed to fetch article');
           const { article } = await response.json();
           setArticle(article);
+
+          // Convert BlockNote content (JSON) to HTML
+          if (article.content) {
+            try {
+              const blocks = JSON.parse(article.content); // Parse JSON content
+              const html = await editor.blocksToHTMLLossy(blocks); // Convert to HTML
+              setHtmlContent(html);
+            } catch (error) {
+              console.error('Error converting BlockNote content to HTML:', error);
+              setHtmlContent('<p>Error rendering content</p>');
+            }
+          }
         } catch (error) {
           console.error('Error fetching article:', error);
         } finally {
@@ -48,14 +54,14 @@ const ArticleScreen = () => {
       };
       fetchArticle();
     }
-  }, [id]);
+  }, [id, editor]);
 
   // Update comment count (passed from CommentSection)
   const updateCommentCount = (count: number) => {
     setCommentCount(count);
   };
 
-  if (loading || status === 'loading') return <p>Loading...</p>;
+  if (loading /* || status === 'loading' */) return <p>Loading...</p>;
   if (!article) return <p>Article not found</p>;
 
   const tagsArray = article.tags ? JSON.parse(article.tags) : [];
@@ -130,10 +136,10 @@ const ArticleScreen = () => {
       {/* Content */}
       <div
         className="prose mt-8"
-        dangerouslySetInnerHTML={{ __html: marked(article.content) }}
+        dangerouslySetInnerHTML={{ __html: htmlContent }}
       />
       {/* Comments */}
-      <CommentSection articleId={article.id} />
+      <CommentSection articleId={article.id} updateCommentCount={updateCommentCount} />
     </div>
   );
 };

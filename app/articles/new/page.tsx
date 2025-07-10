@@ -19,7 +19,7 @@ interface Article {
 }
 
 interface ArticleFormScreenProps {
-  articleId?: string | null;
+  articleId?: number | null;
 }
 
 const ArticleFormScreen: React.FC<ArticleFormScreenProps> = ({ articleId = null }) => {
@@ -145,7 +145,7 @@ const ArticleFormScreen: React.FC<ArticleFormScreenProps> = ({ articleId = null 
     }
   };
 
-  if (status === 'loading' || isLoading) return <p>Loading...</p>;
+  // if (status === 'loading' || isLoading) return <p>Loading...</p>;
   // if (!session || session.user.role !== 'admin') {
   //   return <p>Access denied. Admins only.</p>;
   // }
@@ -200,6 +200,7 @@ const ArticleFormScreen: React.FC<ArticleFormScreenProps> = ({ articleId = null 
           onChange={(e) => setRecap(e.target.value)}
         />
       </div>
+   
       <div className="border border-t-0 py-4">
         <WYSIWYGEditor content={content} setContent={setContent} />
       </div>
