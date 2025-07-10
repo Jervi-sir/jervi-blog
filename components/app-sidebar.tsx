@@ -36,7 +36,7 @@ const data = {
     },
     {
       title: "Write New Article",
-      url: "article/new",
+      url: "articles/new",
       icon: PlusIcon
     },
     {

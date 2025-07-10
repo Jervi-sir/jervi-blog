@@ -1,5 +1,4 @@
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
 import { EyeIcon, MessageSquareText, SaveIcon, ThumbsUp } from 'lucide-react';
 import React from 'react';
 
